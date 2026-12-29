@@ -1,20 +1,22 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import List
-from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
 
 app = FastAPI()
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+def get_score(user_skills, job_skills):
+    user_set = set([s.lower().strip() for s in user_skills])
+    job_set = set([s.lower().strip() for s in job_skills])
+    if not user_set or not job_set:
+        return 0
+    overlap = user_set & job_set
+    return len(overlap) / len(job_set)
 
 class SkillsRequest(BaseModel):
-    skills: List[str]
+    user_skills: List[str]
+    job_skills: List[str]
 
 @app.post("/match")
 def match_skills(request: SkillsRequest):
-    embeddings = model.encode(request.skills)
-
-    similarity = cosine_similarity([embeddings[0]], embeddings[1:])
-
-    return {"similarity_scores": similarity.tolist()}
+    score = get_score(request.user_skills, request.job_skills)
+    return {"similarity_score": score}
