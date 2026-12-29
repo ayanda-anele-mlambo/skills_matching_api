@@ -3,6 +3,7 @@ This API uses `SentenceTransformer` model and `CosineSimilarity` to find matchin
 
 ## Update - Lightweight Matching
 Replaced `SentenceTransformer` model with a lightweight skill-overlap matcher
+
 **Why?**
 The previously used models were demanding more resources from hosting services than a free plan allows.
 
